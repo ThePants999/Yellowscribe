@@ -25,12 +25,12 @@
 </Defaults>
 
 <Panel id="mainPanel" class="mainWindow" hideAnimation="FadeOut" animationDuration="0.2" active="false">
-    <VerticalLayout id="loading" class="panelContainer" padding="20" spacing="15" visibility="hidden" childForceExpandWidth="false">
+    <VerticalLayout id="loading" class="panelContainer" padding="20" spacing="15" active="false" childForceExpandWidth="false">
         <Text id="loadingText" color="#f2f0ed" fontSize="20" fontStyle="Bold">The Techpriests are currently chanting their hymns over your army list</Text>
         <Text id="loadingText" color="#f2f0ed" fontSize="20" fontStyle="Bold">please allow them to finish their sacred task</Text>
         <!--<Text id="loadingDots" fontSize="60" fontStyle="Bold"></Text>-->
     </VerticalLayout>
-    <VerticalLayout id="welcomeWindow" class="panelContainer" padding="1 1 1 1" spacing="10" color="#4a5e6b" active="false" visibility="hidden">
+    <VerticalLayout id="welcomeWindow" class="panelContainer" padding="1 1 1 1" spacing="10" color="#4a5e6b" active="false">
         <VerticalLayout spacing="5" childAlignment="LowerCenter" height="200" childForceExpandHeight="false" childForceExpandWidth="false">
             <Text fontSize="37" color="#facd02" fontStyle="Bold">Welcome to Yellowscribe v2!</Text>
             <Text fontSize="20" color="#f2f0ed">For Yellowscribe support, go to: https://discord.gg/FmTJ2tNVyr</Text>
@@ -47,7 +47,7 @@
             <Button color="Red" textColor="White" onClick="46ccee/closeWelcomeWindow" fontStyle="Bold">X</Button>
         </Panel>
     </Panel>
-    <VerticalLayout id="postLoading" class="panelContainer" visibility="hidden">
+    <VerticalLayout id="postLoading" class="panelContainer" active="false">
         <VerticalScrollView flexibleHeight="1" flexibleWidth="1" childForceExpandHeight="false" color="#999999">
             <TableLayout id="loadedArmyContainer" spacing="10" childForceExpandHeight="false" autoCalculateHeight="true" cellSpacing="15" color="#999999" />
         </VerticalScrollView>

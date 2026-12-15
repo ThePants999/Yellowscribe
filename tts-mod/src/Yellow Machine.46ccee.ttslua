@@ -237,6 +237,13 @@ function moveToLoadingScreen()
             UI.hide("welcomeWindow")
             UI.show("loading")
             Wait.time(|| sendRequest(armyText), 0.2)
+            -- TTS 2.0 holds web requests until the host approves the destination, so
+            -- tell players where to look if the response is taking a while.
+            Wait.time(function ()
+                if loadedData == nil then
+                    broadcastToAll("Still waiting for yellowscribe.link. If Tabletop Simulator is asking for network access (Permissions tab next to the chat), the host needs to allow it.", {1, 0.85, 0.2})
+                end
+            end, 5)
         else
             broadcastToAll("It looks like your Yellowscribe code is malformed, please make sure to enter it correctly!", ERROR_RED)
             return
@@ -261,7 +268,7 @@ function moveToLoadingScreen()
             end
         end,
         || loadedData ~= nil,
-        20,
+        REQUEST_TIMEOUT_SECONDS,
         function ()
             UI.hide("loading")
             broadcastToAll("Something has gone horribly wrong! Please try again.", ERROR_RED)
@@ -269,6 +276,10 @@ function moveToLoadingScreen()
         end)
     end, 0.15)
 end
+
+-- How long to wait for the server. Generous because in TTS 2.0 the request does not
+-- leave until the host has answered the network permission prompt.
+REQUEST_TIMEOUT_SECONDS = 180
 
 function sendRequest(data)
     -- Perform the request
@@ -279,8 +290,11 @@ end
 function handleResponse(response)
     -- Check if the request failed to complete e.g. if your Internet connection dropped out.
     if response.is_error then
-        broadcastToAll("Something went wrong at the server!", ERROR_RED)
+        log(response.error)
         log(response.text)
+        -- report through loadedData so the UI goes back to the welcome window right away
+        -- instead of sitting on the loading screen until the timeout (e.g. request denied)
+        loadedData = { err = "Couldn't reach the Yellowscribe server! Check your connection, and that Tabletop Simulator is allowed to access yellowscribe.link." }
         return
     end
 

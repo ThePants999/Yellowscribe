@@ -251,8 +251,7 @@ function onPlayerAction(player, action, targets)
         local unitTag = "uuid:"..unitData.uuid
         for _,object in ipairs(targets) do
             if object.hasTag(unitTag) and object.hasTag("leaderModel") then
-                object.setLuaScript("")
-                object.removeTag("leaderModel")
+                retireDuplicateLeader(object)
             end
         end
     elseif action == Player.Action.Delete then
@@ -266,15 +265,9 @@ function onPlayerAction(player, action, targets)
 
                     updateEventHandlers(newLeader.getGUID())
 
-                    Wait.frames(function ()
-                        newLeader.setLuaScript(self.getLuaScript())
-                        newLeader.UI.setXml(self.UI.getXml())
-                        newLeader.addTag("leaderModel")
-                    end, 2)
+                    local cardData = loadCrusadeCard ~= nil and crusadeCardData or nil
 
-                    if loadCrusadeCard ~= nil then
-                        Wait.frames(|| newLeader.call("loadCrusadeCard", crusadeCardData), 2)
-                    end
+                    Wait.frames(|| promoteToLeader(newLeader, self.getLuaScript(), self.UI.getXml(), cardData), 2)
 
                     self.removeTag("leaderModel")
                     --[[ local found = true
@@ -297,21 +290,38 @@ function onPlayerAction(player, action, targets)
     end
 end
 
+-- Tabletop Simulator 2.0 stops any script that spawns an object whose own script is
+-- able to write scripts (setLuaScript / script_code), and asks the host to approve it.
+-- Every leader model carries this script, so it must never write a script directly:
+-- otherwise the host has to approve each unit one by one, and reload each time.
+
+-- A copy of the leader keeps this script, but without the tag every handler returns early.
+function retireDuplicateLeader(object)
+    object.removeTag("leaderModel")
+end
+
+-- Hands the unit over to another model by respawning that model with this script attached.
+function promoteToLeader(model, script, xml, cardData)
+    local data = model.getData()
+
+    data.LuaScript = script
+    -- the new leader reads the crusade card back through loadDecodedState()
+    data.LuaScriptState = cardData ~= nil and JSON.encode({ crusadeCard = cardData }) or ""
+    data.XmlUI = xml
+    data.Tags = data.Tags or {}
+    if not includes(data.Tags, "leaderModel") then table.insert(data.Tags, "leaderModel") end
+
+    model.destruct()
+
+    -- spawn on the next frame so that the model keeps its GUID, which the UI handlers point at
+    Wait.frames(|| spawnObjectData({ data = data }), 1)
+end
+
 function onObjectSpawn(object)
     if not self.hasTag("leaderModel") then return end -- prevents firing on objects we don't want firing
 
     if object ~= self and object.hasTag("leaderModel") and object.hasTag("uuid:"..unitData.uuid) then
-        object.removeTag("leaderModel")
-        object.setLuaScript("")
-        --[[ local unitModels = getObjectsWithTag("uuid:"..unitData.uuid)
-
-        for _,model in ipairs(unitModels) do
-            if model ~= object and model.hasTag("leaderModel") then
-                object.removeTag("leaderModel")
-                object.setLuaScript("")
-                break
-            end
-        end --]]
+        retireDuplicateLeader(object)
     end
 end
 

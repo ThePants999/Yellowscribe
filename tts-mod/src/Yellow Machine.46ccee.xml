@@ -9,7 +9,7 @@
                     showAnimation="FadeIn" hideAnimation="FadeOut" animationDuration="0.2" />
     <VerticalLayout class="transparent" color="#ffffff00" />
     <VerticalLayout class="modelContainer" shadow="Black" childForceExpandWidth="false" preferredWidth="400" onClick="46ccee/selectModelGroup" padding="4" color="#dbdee0" onMouseEnter="46ccee/showAssociatedModel" onMouseExit="46ccee/hideAssociatedModel" />
-    <Text alignment="UpperLeft" />
+    <Text alignment="UpperLeft" color="#323232" />
     <Text class="smallText" fontSize="18" horizontalOverflow="Overflow" />
     <Text class="unitName" color="White" fontSize="23" alignment="MiddleCenter" fontStyle="Bold" resizeTextForBestFit="true" resizeTextMaxSize="22" />
     <Text class="modelData" resizeTextForBestFit="true" resizeTextMaxSize="17" preferredWidth="500" horizontalOverflow="Overflow"  />

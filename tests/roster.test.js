@@ -3,7 +3,7 @@ const {roszParse} = require("../bin/roszParser");
 const approvals = require("approvals");
 const crypto = require("crypto");
 const fs = require("fs");
-const roszParser = require("../bin/Roster");
+const roszParser = require("../bin/9eRoster");
 //const { default: test } = require("node:test");
 
 function getTestNameSafe() {

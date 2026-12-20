@@ -25,7 +25,7 @@ test("parse simple xml", () => {
     const data = xml.parseXML(xmlData);
 
     expect(data).toStrictEqual({
-        foo: { bar: [""] }
+        foo: { bar: [null] }  // xml.js parses with emptyTag: null
     });
 });
 

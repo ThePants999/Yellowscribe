@@ -1,4 +1,5 @@
 {
+    "edition": "9e",
     "units": {
         "00000000": {
             "name": "Bike Squad",
@@ -209,7 +210,7 @@
                     "s": "User",
                     "ap": "-1",
                     "d": "1",
-                    "abilities": "When the bearer fights, it makes 1 additional attack with this weapon. "
+                    "abilities": "When the bearer fights, it makes 1 additional attack with this weapon."
                 }
             },
             "rules": [

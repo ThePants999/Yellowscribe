@@ -63,9 +63,14 @@ on(submitButton, "click", () => {
                 submitButton.parentElement.classList.add("hidden");
             }, 250);
         }
-        else if (req.status === 500) {
-            console.log("responded with 500");
+        else {
+            console.log("responded with " + req.status);
             console.log(req.responseText);
+            try {
+                byID("errorContainer").innerHTML = JSON.parse(req.responseText).err;
+            } catch (err) {
+                byID("errorContainer").textContent = "Something went wrong creating your army code. Please try again.";
+            }
         }
     });
 
@@ -164,7 +169,8 @@ function formatArmy(rosterFile) {
 
     on(oReq, "error", transferFailed);
 
-    oReq.open("POST", "getFormattedArmy?filename=" + rosterFile.name + "&allocationMode=" + document.getElementById("wargearAllocationMode").value);
+    oReq.open("POST", "getFormattedArmy?filename=" + encodeURIComponent(rosterFile.name) +
+        "&allocationMode=" + encodeURIComponent(document.getElementById("wargearAllocationMode").value));
     oReq.send(rosterFile);
 }
 

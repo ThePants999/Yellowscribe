@@ -73,7 +73,7 @@ const file = new statik.Server('./site'),
 
                 if (postURL.pathname === "/getFormattedArmy") {
                     try {
-                        let filename = postURL.searchParams.get("filename");
+                        let filename = postURL.searchParams.get("filename") || "";
                         let wargearAllocationMode = "allModels";
                         if (postURL.searchParams.get("allocationMode")) {
                             wargearAllocationMode = postURL.searchParams.get("allocationMode");
@@ -99,9 +99,10 @@ const file = new statik.Server('./site'),
                 } else if (postURL.pathname === "/getArmyCode") {
                     try {
                         let armyData = JSON.parse(buf.toString());
+                        let modules = postURL.searchParams.get("modules") || "MatchedPlay";
 
-                        sendHTTPResponse(res, `{ "code": "${uuid}" }`, 200);
-
+                        // Store first, then reply, so the client never gets a code
+                        // for a roster that failed to save.
                         formatAndStoreRoster(uuid,
                             armyData.edition,
                             armyData.order,
@@ -109,7 +110,9 @@ const file = new statik.Server('./site'),
                             postURL.searchParams.get('uiHeight'),
                             postURL.searchParams.get('uiWidth'),
                             postURL.searchParams.get('decorativeNames'),
-                            buildScript(postURL.searchParams.get("modules").split(",")));
+                            buildScript(modules.split(",")));
+
+                        sendHTTPResponse(res, `{ "code": "${uuid}" }`, 200);
                     } catch (err) {
                         sendHTTPResponse(res, `{ "err": "${ERRORS.unknown}" }`, 500);
                         console.log(err);
@@ -128,7 +131,7 @@ const file = new statik.Server('./site'),
                         let decorativeNames = postURL.searchParams.get('decorativeNames') || "";
                         let modules = postURL.searchParams.get("modules") || "MatchedPlay";
 
-                        let filename = postURL.searchParams.get("filename");
+                        let filename = postURL.searchParams.get("filename") || "";
                         let armyDataObj;
                         if (path.extname(filename) == '.regiztry') {
                             // Rosterizer registry
@@ -147,9 +150,6 @@ const file = new statik.Server('./site'),
                         // via JSON.
                         armyDataObj = JSON.parse(Roster.serialize(armyDataObj, 2));
 
-                        console.log(uuid)
-                        sendHTTPResponse(res, `{ "code": "${uuid}" }`, 200);
-
                         formatAndStoreRoster(uuid,
                             armyDataObj.edition,
                             armyDataObj.order,
@@ -158,6 +158,8 @@ const file = new statik.Server('./site'),
                             uiWidth,
                             decorativeNames,
                             buildScript(modules.split(",")));
+
+                        sendHTTPResponse(res, `{ "code": "${uuid}" }`, 200);
                     } catch (err) {
                         if (err.toString().includes("Invalid or unsupported zip format.")) {
                             sendHTTPResponse(res, `{ "err": "${ERRORS.invalidFormat}" }`, 415);
@@ -182,8 +184,16 @@ const file = new statik.Server('./site'),
 
                 if (getURL.pathname === "/get_army_by_id") {
                     try {
-                        const id = getURL.searchParams.get('id').trim(),
-                            fileData = fs.readFileSync(`${PATH_PREFIX}${id}.json`);
+                        const id = (getURL.searchParams.get('id') || "").trim();
+
+                        // Roster codes are 8 hex characters. Anything else (e.g. "../package")
+                        // would let a request read arbitrary .json files off the server.
+                        if (!/^[0-9a-f]{8}$/i.test(id)) {
+                            sendHTTPResponse(res, `{ "err": "${ERRORS.rosterNotFound}" }`, 404);
+                            return;
+                        }
+
+                        const fileData = fs.readFileSync(`${PATH_PREFIX}${id}.json`);
 
                         if (!fileData)
                             sendHTTPResponse(res, `{ "err": "Roster not found!" }`, 404);
@@ -212,6 +222,11 @@ const file = new statik.Server('./site'),
  * @param {string} contentType The content type header to be sent with the response
  */
 function sendHTTPResponse(response, data, code = 200, contentType = 'application/json') {
+    if (response.headersSent) {
+        // A response has already gone out (e.g. an error after we replied). Writing
+        // again would throw ERR_HTTP_HEADERS_SENT and take the whole server down.
+        return;
+    }
     response.writeHead(code, {'Content-Type': contentType});
     response.write(data);
     response.end();

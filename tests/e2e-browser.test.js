@@ -2,7 +2,6 @@ const {Builder, By, until} = require("selenium-webdriver");
 const chrome = require('selenium-webdriver/chrome');
 const path = require("path");
 const service = require("../service");
-const exp = require("constants");
 
 jest.setTimeout(15000);
 
@@ -56,21 +55,30 @@ describe("browser tests", () => {
 
       let driver = await new Builder()
           .forBrowser('chrome')
-          .setChromeOptions(new chrome.Options().headless())
+          .setChromeOptions(new chrome.Options().addArguments('--headless=new'))
           .build();
 
-      const port = service.server.address().port
+      try {
+         const port = service.server.address().port
 
-      const mainPage = new YellowScribeMainPage(driver)
-      const code = await mainPage.start(`http://127.0.0.1:${port}`)
-          .then(() => mainPage.uploadRoster((filePath)))
-          .then(() => mainPage.submitRoster())
-          .then(() => mainPage.getCode())
+         const mainPage = new YellowScribeMainPage(driver)
+         const code = await mainPage.start(`http://127.0.0.1:${port}`)
+             .then(() => mainPage.uploadRoster((filePath)))
+             .then(() => mainPage.submitRoster())
+             .then(() => mainPage.getCode())
 
-      expect(code).toStrictEqual(expect.stringMatching(/[a-z0-9]+/))
+         expect(code).toStrictEqual(expect.stringMatching(/[a-z0-9]+/))
 
-      await driver.get(`http://127.0.0.1:${port}/get_army_by_id?id=${code}`)
-      const content = await driver.getPageSource()
-      expect(content).toStrictEqual(expect.stringMatching("<html>.*</html>"))
+         await driver.get(`http://127.0.0.1:${port}/get_army_by_id?id=${code}`)
+         // Chrome wraps the JSON response in its own viewer page, so read the raw
+         // text back out of the <pre> and check the stored roster came back.
+         const content = await driver.findElement(By.css("pre")).getText()
+         const stored = JSON.parse(content)
+         expect(stored.order.length).toBeGreaterThan(0)
+         expect(Object.keys(stored.armyData).length).toBeGreaterThan(0)
+         expect(typeof stored.baseScript).toBe("string")
+      } finally {
+         await driver.quit()
+      }
    });
 });

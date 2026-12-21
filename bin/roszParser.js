@@ -64,7 +64,8 @@ function parseUnit(selection, roster) {
     // the first, so we parse rules after profiles to ensure we get the more specific version.
     if (selection.rules && selection.rules[0]) {
         for (const rule of selection.rules[0].rule) {
-            unit.addAbility(new DataModel.Ability(rule.$.name, rule.description[0], []));
+            const description = (rule.description && rule.description[0]) || "";
+            unit.addAbility(new DataModel.Ability(rule.$.name, description, []));
         }
     }
 
@@ -87,7 +88,8 @@ function parseUnit(selection, roster) {
         }
     }
 
-    for (const category of selection.categories[0].category) {
+    const categories = (selection.categories && selection.categories[0] && selection.categories[0].category) || [];
+    for (const category of categories) {
         let keyword = category.$.name;
         if (keyword.startsWith(FACTION_KEYWORD_PREFIX)) {
             unit.addFactionKeyword(keyword.substring(FACTION_KEYWORD_PREFIX.length));

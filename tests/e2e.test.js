@@ -19,7 +19,7 @@ test("getFormattedArmy", (done) => {
 
     const fileContent = fs.readFileSync(path.join(__dirname, "../samples", "sample-army.rosz"))
     request(server)
-        .post("/getFormattedArmy")
+        .post("/getFormattedArmy?filename=sample-army.rosz")
         .send(fileContent)
         .expect(200)
         .then((response) => {

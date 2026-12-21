@@ -172,9 +172,13 @@ class Weapon {
                             // later.)
                             this.shortAbilities += weaponAbilityShortNames.get(lowerAbility);
                         } else {
-                            // This ability doesn't have a short form:
-                            // bump it to special abilities.
-                            specialAbilities.push(ability);
+                            // This ability doesn't have a short form. Only
+                            // bump it to special abilities if there's rules
+                            // text to show - otherwise the tooltip ends up
+                            // with a dangling "Anti-infantry 4+: " line.
+                            if (ability.desc) {
+                                specialAbilities.push(ability);
+                            }
                             this.shortAbilities += "*"
                         }
                     } else {
